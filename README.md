@@ -1,102 +1,144 @@
+# comp_maniya
 
+**A Linux networking utility for configuring NAT-based traffic forwarding and VPN/proxy cascades.**
 
-**Универсальный скрипт для настройки каскадных соединений, переадресации трафика (NAT) и ускорения сети на Linux.**
+`comp_maniya` is a Bash-based, interactive administration script for Linux VPS environments. It helps an administrator configure forwarding rules between an entry server and an upstream server, and manage selected network settings from a terminal menu.
 
-Идеальное решение от автора канала comp_maniya для создания "мостов" к VPN (AmneziaWG, WireGuard), Proxy (VLESS, XRay) и мессенджерам (MTProto/TProxy).
+[Русская версия](#русская-версия) · [English](#english)
 
-![Bash](https://img.shields.io/badge/Language-Bash-green)
-![System](https://img.shields.io/badge/OS-Ubuntu%20%7C%20Debian-orange)
-![License](https://img.shields.io/badge/License-MIT-blue)
+> **Status:** Community-maintained project. Review the script and understand every system change before running it on a production server.
 
----
+## English
 
-## 🌟 Возможности
+### What it is
 
-* **🚀 Быстрый запуск:** После первой установки скрипт доступен из любой папки по команде `gokaskad`.
-* **⚡ High Speed Core:** Работает через **Iptables (Kernel NAT)**. Никаких лишних процессов, скорость ограничена только каналом сервера.
-* **🏎 BBR Turbo:** Автоматически включает алгоритм **Google BBR** для максимального ускорения TCP соединений.
-* **🔀 Мультипротокольность:**
-    * Поддержка **UDP** (AmneziaWG, WireGuard).
-    * Поддержка **TCP** (VLESS, VMess, Reality).
-    * Поддержка **MTProto / TProxy** (Telegram).
-* **🛠 Кастомные правила:** Возможность указывать разные порты для входа и выхода (проброс SSH, RDP и нестандартных сервисов).
-* **🌐 Мульти-туннелирование:** Создавайте 2, 5, 10 соединений на разных портах одновременно.
-* **🧠 Умная настройка:**
-    * Автоматическое открытие портов в UFW.
-    * Умное удаление правил `FORWARD` (файрвол остается чистым даже при разных портах).
-    * Сохранение правил после перезагрузки (`netfilter-persistent`).
-* **📱 Удобное меню:** Просмотр списка правил, удаление по одному, полный сброс настроек.
+The project is intended for administrators who operate Linux servers and need a straightforward way to configure network forwarding for VPN and proxy services.
 
----
+### Current capabilities documented by the project
 
-## 🚀 Быстрая установка
+- TCP and UDP forwarding scenarios for VPN/proxy infrastructure.
+- NAT-based forwarding using Linux networking tools.
+- Interactive terminal menu for managing configured rules.
+- Optional system networking adjustments, including IPv4 forwarding and TCP BBR settings.
+- Persistence support through `iptables-persistent` / `netfilter-persistent`.
+- Utility actions for inspecting server and connection state.
 
-Подключитесь к вашему VPS (Ubuntu/Debian) под пользователем `root` и выполните одну команду:
+Supported use cases and protocol compatibility depend on the selected forwarding mode and the host's network configuration. The project does not replace the VPN or proxy server itself.
+
+### Requirements
+
+- A Debian- or Ubuntu-based Linux VPS (the installer uses `apt-get` and `dpkg`).
+- Root privileges.
+- An upstream server and a reachable destination service.
+- A basic understanding of IP addresses, ports, routing, and firewall rules.
+
+### Installation
+
+Connect to the VPS and inspect the installer before executing it:
 
 ```bash
-wget -O install.sh https://raw.githubusercontent.com/dorofeev200/comp_maniya/main/install.sh && chmod +x install.sh && ./install.sh
+curl -fsSLO https://raw.githubusercontent.com/dorofeev200/comp_maniya/main/install.sh
+less install.sh
 ```
 
-### ⚡ Последующие запуски
-При первой установке скрипт автоматически прописывается в систему. В дальнейшем, чтобы открыть меню, просто введите в терминале:
+If you have reviewed the script and accept the changes it makes, run:
+
 ```bash
-compmaniya
+chmod +x install.sh
+sudo ./install.sh
 ```
 
----
+The installer may install system packages, change kernel networking settings, enable IP forwarding, and modify firewall/NAT rules. Take a backup and ensure you have console or out-of-band access before making network changes on a remote server.
 
-## 📚 Инструкция: Как настроить каскад
+### Security and operational notes
 
-Каскад позволяет вам подключаться к локальному серверу, который будет незаметно пересылать весь трафик на ваш зарубежный сервер.
+- Run only on servers you own or are authorized to administer.
+- Do not expose management interfaces or forwarding ports unintentionally.
+- Review firewall rules after installation and after every configuration change.
+- Keep an alternate access path available; incorrect firewall or routing changes can interrupt SSH connectivity.
+- Never paste private keys, passwords, access tokens, or server credentials into public issues.
+- This project is provided without a warranty. Test changes in a non-production environment first.
 
-### Шаг 1: Подготовка
-У вас должны быть на руках данные от вашего **зарубежного** сервера:
-* **IP-адрес** (например: `45.10.20.30`)
-* **Порт** (на котором работает целевой сервис)
+### Contributing
 
-### Шаг 2: Настройка этого сервера
-1. Запустите скрипт командой `compmaniya`.
-2. В меню выберите нужный протокол или "Кастомное правило".
-3. Введите IP-адрес зарубежного сервера и порт(ы).
-4. Скрипт сообщит об успешном создании "моста".
+Bug reports, reproducible examples, and focused pull requests are welcome. When reporting an issue, include the Linux distribution/version, relevant command output with secrets and public IPs redacted, the selected forwarding mode, and the expected versus actual behavior.
 
-### Шаг 3: Настройка клиента (Важно!)
-1. Откройте ваше приложение (AmneziaWG, v2rayNG, Telegram и т.д.).
-2. В настройках соединения найдите поле **Endpoint / Адрес сервера**.
-3. **Замените** зарубежный IP-адрес на **IP-адрес этого сервера**.
-4. Сохраните настройки и подключитесь. Готово!
+### Maintainer
 
----
+Maintained by [@dorofeev200](https://github.com/dorofeev200).
 
-## 🤝 Партнеры и Промокоды
-
-Хостинги, которые мы рекомендуем для создания каскадных серверов:
-
-**🌍 Локации: РФ и Европа**
-* **Ссылка для регистрации:** (https://my.adminvps.ru/aff.php?aff=30310)
-
-| Промокод | Описание бонуса |
-| :--- | :--- |
-| `compmaniya` | **60% скидка** на первый месяц аренды |
-| `compmaniya30` | Буст **-30%** (-30% при оплате за 1 мес) |
-| `compmaniya20` | Буст **-20%**  (-20% при оплате за 3 мес) |
-| `compmaniya20` | Буст **-15%**  (-15% при оплате за 6 мес) |
-| `compmaniya5` | Буст **-5%** (-5% при оплате за 12 мес) |
-
-**🇧🇾 Локация: Беларусь**
-* **Ссылка для регистрации:** VPS серверы в России - https://adminvps.ru/vps/vps_russia.php?aff=30310
-
-| Промокод | Описание бонуса |
-| :--- | :--- |
-| `compmaniya` | **60% скидка** на первый месяц аренды |
+Project discussions and community updates:
+- Telegram: https://t.me/computerchik
+- YouTube: https://www.youtube.com/@comp_maniya
 
 ---
 
-## 🔗 Полезные ссылки
+## Русская версия
 
-* **YouTube канал:** [https://www.youtube.com/@comp_maniya](https://www.youtube.com/@comp_maniya)
-* **Телеграмм (Telegram):** [https://t.me/computerchik](https://t.me/computerchik)
-* **Вконтакте (Vk):** [https://vk.com/club145539285](https://vk.com/club145539285)
+### О проекте
 
+**comp_maniya** — интерактивный Bash-инструмент для администрирования Linux-серверов и настройки переадресации сетевого трафика, NAT и каскадных соединений для VPN- и proxy-инфраструктуры.
 
-> 💰 **Поддержать автора донатом:** [CloudTips (pay.cloudtips.ru)](https://pay.cloudtips.ru/p/4a618628)
+Проект предназначен для администраторов VPS, которым нужно настраивать передачу TCP/UDP-трафика между входным сервером и вышестоящим сервером.
+
+### Возможности
+
+- Настройка сценариев переадресации TCP и UDP.
+- Использование NAT и штатных сетевых инструментов Linux.
+- Интерактивное меню управления правилами.
+- Настройка отдельных системных параметров, включая IPv4 forwarding и TCP BBR.
+- Сохранение правил с помощью `iptables-persistent` / `netfilter-persistent`.
+- Просмотр состояния сервера и сетевых подключений.
+
+Фактическая совместимость зависит от выбранного режима, конфигурации сервера и используемого VPN/proxy-протокола. Скрипт не заменяет сам VPN- или proxy-сервер.
+
+### Требования
+
+- VPS на базе Debian или Ubuntu (установщик использует `apt-get` и `dpkg`).
+- Права root.
+- Вышестоящий сервер и доступная целевая служба.
+- Базовые знания IP-адресов, портов, маршрутизации и правил firewall.
+
+### Установка
+
+Подключитесь к VPS и сначала изучите установочный скрипт:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/dorofeev200/comp_maniya/main/install.sh
+less install.sh
+```
+
+После проверки скрипта и понимания вносимых изменений выполните:
+
+```bash
+chmod +x install.sh
+sudo ./install.sh
+```
+
+Установщик может устанавливать системные пакеты, менять сетевые параметры ядра, включать IP forwarding и изменять правила firewall/NAT. Перед запуском сделайте резервную копию конфигурации и убедитесь, что у вас есть альтернативный доступ к серверу. Ошибки в правилах firewall или маршрутизации могут прервать SSH-подключение.
+
+### Безопасность
+
+- Используйте скрипт только на серверах, которыми вы владеете или которые уполномочены администрировать.
+- Не открывайте лишние порты и интерфейсы управления.
+- Проверяйте правила firewall после установки и каждого изменения.
+- Не публикуйте в Issues и обсуждениях пароли, приватные ключи, токены и данные доступа.
+- Перед применением на рабочем сервере проверьте изменения в тестовой среде.
+- Проект предоставляется без гарантий.
+
+### Участие в разработке
+
+Приветствуются сообщения об ошибках, воспроизводимые примеры и небольшие целевые pull request. В сообщении об ошибке укажите дистрибутив и его версию, выбранный режим, ожидаемое и фактическое поведение. Перед публикацией удалите секреты и чувствительные данные из журналов.
+
+### Автор и связь
+
+Основной сопровождающий: [@dorofeev200](https://github.com/dorofeev200).
+
+- Telegram: https://t.me/computerchik
+- YouTube: https://www.youtube.com/@comp_maniya
+
+---
+
+## License
+
+A license file is not currently present in this repository. Until the maintainer adds an explicit license, do not assume that the code is available for unrestricted reuse, modification, or redistribution.
